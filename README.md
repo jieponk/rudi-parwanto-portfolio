@@ -34,6 +34,7 @@ Focus areas:
 | **Portfolio** (`/`) | VS Code × macOS interface: About, Experience, Projects, Skills, Education, Contact. EN/ID, dark/light theme, ⌘K search, boot animation. |
 | **Blog** (`/blog/`) | Posts from JSON, labels, featured post, RSS, comments (Utterances), copyable code blocks. |
 | **Links** (`/links/`) | Personal link hub. |
+| **Video** (`/video/`) | Watch & download Mas Rudi's own videos (list in `content/settings/videos.json`, editable in `/admin`). |
 | **CMS** (`/admin/`) | Sveltia CMS (Decap-compatible) with GitHub login. |
 | **Calculator** (`/master/`) | Private marketplace fee & profit calculator (login required). |
 | **SEO** | Prerendered homepage content, JSON-LD (`Person`, `ProfilePage`), sitemap, robots, Open Graph. |

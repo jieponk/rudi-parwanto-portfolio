@@ -116,3 +116,31 @@ collections:
               - { label: Artis, name: artist, widget: string, required: false }
               - { label: Kredit / lisensi, name: credit, widget: string, required: false, hint: "Isi jika lisensi musik mewajibkan kredit." }
               - { label: Volume (0–100), name: volume, widget: number, value_type: int, min: 0, max: 100, default: 35 }
+      - name: videos
+        label: Video
+        file: content/settings/videos.json
+        format: json
+        fields:
+          - label: Daftar Video
+            name: videos
+            widget: list
+            summary: "{{fields.title}}"
+            hint: "Tampil di masrudi.site/video/. Hanya unggah video milik sendiri atau yang sudah diizinkan pemiliknya."
+            fields:
+              - { label: Judul, name: title, widget: string }
+              - { label: Tanggal, name: date, widget: datetime, date_format: "YYYY-MM-DD", time_format: false, format: "YYYY-MM-DD", required: false }
+              - { label: Deskripsi, name: description, widget: text, required: false }
+              - label: File video (MP4)
+                name: file
+                widget: file
+                media_folder: /assets/video
+                public_folder: /assets/video
+                allow_multiple: false
+                hint: "Upload MP4 maksimal 25 MB (batas Cloudflare per file). Untuk video lebih besar, simpan di Cloudflare R2 / penyimpanan lain lalu tempel link langsung ke file .mp4."
+              - { label: Ukuran file, name: size, widget: string, required: false, hint: "Opsional, misalnya 18 MB." }
+              - label: Thumbnail
+                name: poster
+                widget: image
+                required: false
+                media_folder: /assets/video
+                public_folder: /assets/video

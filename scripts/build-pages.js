@@ -1,4 +1,4 @@
-// Generates /links/index.html and /404.html with the shared VS Code × macOS chrome.
+// Generates /links/index.html, /video/index.html and /404.html with the shared VS Code × macOS chrome.
 // Run: node scripts/build-pages.js  (also part of `npm run build`).
 'use strict';
 const fs = require('fs');
@@ -18,7 +18,10 @@ const I = {
   bag: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
   branch: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="6" r="2"/><path d="M6 7v10M18 8c0 5-5 5-10.5 9"/>',
   arrow: '<path d="m9 6 6 6-6 6"/>',
-  back: '<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>'
+  back: '<path d="M19 12H5m0 0 6-6m-6 6 6 6"/>',
+  download: '<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/>',
+  film: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',
+  external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'
 };
 const ic = k => svg(I[k]);
 
@@ -35,6 +38,7 @@ function page({ title, description, canonical, robots, frame, body, extraCss = '
 const links = [
   ['/', 'home', 'Portfolio', 'Experience, projects & skills', false],
   ['/blog/', 'book', 'Blog', 'Notes, workflow & e-commerce', false],
+  ['/video/', 'film', 'Video', 'Tonton & download video', false],
   ['https://www.instagram.com/rudi_parwanto/', 'camera', 'Instagram', '@rudi_parwanto', true],
   ['https://wa.me/6285799776565', 'phone', 'WhatsApp', '+62 857 9977 6565', true],
   ['mailto:jieponk@gmail.com', 'mail', 'Email', 'jieponk@gmail.com', false],
@@ -71,6 +75,58 @@ fs.writeFileSync(path.join(ROOT, 'links', 'index.html'), page({
   extraCss: `<link rel="stylesheet" href="/links/links.css?v=${V}">`
 }));
 
+// ---------- /video ----------
+// Video list comes from content/settings/videos.json (editable in /admin → Pengaturan → Video).
+const escHtml = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function readVideos() {
+  try {
+    const data = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'settings', 'videos.json'), 'utf8'));
+    return (Array.isArray(data.videos) ? data.videos : []).filter(v => v && v.title && v.file);
+  } catch (e) { return []; }
+}
+function fileNameOf(url) {
+  try { return decodeURIComponent(new URL(url, 'https://masrudi.site').pathname.split('/').pop()) || 'video.mp4'; }
+  catch (e) { return 'video.mp4'; }
+}
+const isSameSite = url => url.startsWith('/') && !url.startsWith('//');
+const videos = readVideos().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+const videoCards = videos.map((v, i) => {
+  const src = String(v.file);
+  // The download attribute only works for files served from masrudi.site itself;
+  // external links (R2, Drive, etc.) open in a new tab where the browser can save them.
+  const dl = isSameSite(src)
+    ? `<a class="btn btn-primary" href="${escHtml(src)}" download="${escHtml(fileNameOf(src))}">${ic('download')}<span>Download</span></a>`
+    : `<a class="btn btn-primary" href="${escHtml(src)}" target="_blank" rel="noopener noreferrer">${ic('external')}<span>Download</span></a>`;
+  const meta = [v.date, v.size].filter(Boolean).map(escHtml).join(' · ');
+  return `<article class="video-card" aria-labelledby="video-${i}">
+  <div class="video-frame"><video controls preload="metadata" playsinline${v.poster ? ` poster="${escHtml(v.poster)}"` : ''} src="${escHtml(src)}"></video></div>
+  <div class="video-body"><h2 id="video-${i}">${escHtml(v.title)}</h2>${meta ? `<p class="video-meta">${meta}</p>` : ''}${v.description ? `<p class="video-desc">${escHtml(v.description)}</p>` : ''}
+  <div class="video-actions">${dl}</div></div>
+</article>`;
+}).join('');
+const videoEmpty = `<div class="video-empty">${ic('film')}<p>Belum ada video. Tambahkan lewat <a href="/admin/">/admin</a> → Pengaturan → Video.</p></div>`;
+
+const videoBody = `<div class="links-content">
+<section class="video-hero" aria-labelledby="video-title">
+  <p class="eyebrow">// video downloads</p><h1 id="video-title">Video Mas Rudi</h1>
+  <p class="role">Tonton langsung atau unduh video Rudi Parwanto secara gratis.</p>
+</section>
+<section class="link-section" aria-label="Daftar video">
+  ${videos.length ? `<div class="video-grid">${videoCards}</div>` : videoEmpty}
+</section>
+</div>`;
+
+fs.mkdirSync(path.join(ROOT, 'video'), { recursive: true });
+fs.writeFileSync(path.join(ROOT, 'video', 'index.html'), page({
+  title: 'Video — Rudi Parwanto',
+  description: 'Tonton dan unduh video Rudi Parwanto.',
+  social: true,
+  canonical: 'https://masrudi.site/video/',
+  frame: chrome({ section: 'video', app: 'Video Studio', crumbs: ['cv-portfolio', 'video'] }),
+  body: videoBody,
+  extraCss: `<link rel="stylesheet" href="/links/links.css?v=${V}"><link rel="stylesheet" href="/video/video.css?v=${V}">`
+}));
+
 // ---------- 404 ----------
 const notFoundBody = `<div class="nf">
 <pre class="nf-code" aria-hidden="true"><span class="c">// 404.html</span>
@@ -99,4 +155,4 @@ for (const rel of ['index.html', 'master/index.html']) {
   else h = h.replace(/(<script src="\/?music\.js)/, tag + '$1');
   fs.writeFileSync(f, h);
 }
-console.log('Built links/index.html, 404.html and site-config.js');
+console.log('Built links/index.html, video/index.html, 404.html and site-config.js');
