@@ -33,7 +33,7 @@ const FI = { js: '<span class="fi" aria-hidden="true">JS</span>', md: '<span cla
 
 /**
  * @param {object} o
- * @param {'blog'|'links'|'404'} o.section  which area is open
+ * @param {'blog'|'links'|'video'|'404'} o.section  which area is open
  * @param {string} o.app       app name in the menu bar
  * @param {string} [o.file]    open file name, e.g. "my-post.md"
  * @param {string} [o.fileType] js | md | html
@@ -43,9 +43,9 @@ const FI = { js: '<span class="fi" aria-hidden="true">JS</span>', md: '<span cla
  */
 function chrome(o) {
   const section = o.section;
-  const file = o.file || (section === 'blog' ? 'index.md' : section === 'links' ? 'links.html' : section === 'master' ? 'calculator.js' : '404.html');
+  const file = o.file || (section === 'blog' ? 'index.md' : section === 'links' ? 'links.html' : section === 'video' ? 'video.html' : section === 'master' ? 'calculator.js' : '404.html');
   const type = o.fileType || (section === 'blog' ? 'md' : section === 'master' ? 'js' : 'html');
-  const href = o.fileHref || (section === 'blog' ? '/blog/' : section === 'links' ? '/links/' : section === 'master' ? '/master/' : '#');
+  const href = o.fileHref || (section === 'blog' ? '/blog/' : section === 'links' ? '/links/' : section === 'video' ? '/video/' : section === 'master' ? '/master/' : '#');
   const crumbs = o.crumbs || ['cv-portfolio', section === '404' ? '' : section].filter(Boolean);
   const top = (name, url) => `<a href="${url}"${(section === name.toLowerCase()) ? ' class="active" aria-current="page"' : ''}>${name}</a>`;
   const act = (url, icon, label, cur) => `<a class="act${cur ? ' current' : ''}" href="${url}" aria-label="${label}" title="${label}"${cur ? ' aria-current="page"' : ''}>${ic(icon)}</a>`;
@@ -60,6 +60,8 @@ function chrome(o) {
   }
   tree += folder('links', '/links/', section === 'links');
   if (section === 'links') tree += fileRow(2, '/links/', 'html', 'links.html', true);
+  tree += folder('video', '/video/', section === 'video');
+  if (section === 'video') tree += fileRow(2, '/video/', 'html', 'video.html', true);
   if (section === '404') tree += fileRow(1, '#', 'html', '404.html', true);
   if (section === 'master') tree += folder('master', '/master/', true) + fileRow(2, '/master/', 'js', 'calculator.js', true);
   tree += `<a class="tree-row lvl1 tree-link leaf" href="/Rudi-Parwanto-CV.pdf" download>${FI.pdf}<span>Rudi-Parwanto-CV.pdf</span></a>`;
